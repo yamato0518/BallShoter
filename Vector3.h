@@ -27,30 +27,52 @@ struct Vector3
 	//ƒXƒJƒ‰[œZ‰‰Zq
 	Vector3 operator/(float s) const
 	{
-		if (s == 0.0f) return {0.0f, 0.0f, 0.0f}; //0œZ–h~
-		return { x / s, y / s, z / s };
+		if (s != 0.0f)
+		{
+			return { x / s, y / s, z / s };
+		}
+		else
+		{
+			return { 0.0f, 0.0f, 0.0f };
+		}
 	}
 
 	//“àÏ
 	static float Dot(const Vector3& a, const Vector3& b)
 	{
-		return a.x * b.x + a.y * b.y + a.z * b.z;
+		return  a.x * b.x + a.y * b.y + a.z * b.z;
+	}
+
+	//ŠOÏ
+	static Vector3 Cross(const Vector3& a, const Vector3& b)
+	{
+		return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z , a.x * b.y - a.y * b.x };
+	}
+
+
+	//’·‚³‚Ì‚Qæ
+	float LengthSq() const
+	{
+		return { x * x + y * y + z * z };
 	}
 
 	//’·‚³
 	float Length() const
 	{
-		return sqrtf(x * x + y * y + z * z);
+		return sqrt(LengthSq());
 	}
 
 	//³‹K‰»
 	Vector3 Normalize() const
 	{
 		float len = Length();
-		if (len > 0.0001f) //0œZ–h~
+		if (len > 0.0001f)
 		{
-			return Vector3{ x / len, y / len, z / len };
+			return { x / len, y / len, z / len };
 		}
-		return Vector3{ 0.0f, 0.0f, 0.0f };
+		else
+		{
+			return { 0.0f, 0.0f, 0.0f };
+		}
 	}
 };
