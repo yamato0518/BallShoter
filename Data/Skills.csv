@@ -1,0 +1,8 @@
+type,name,description,value
+FireRateUp,連射速度アップ,弾の発射間隔が5%短縮される,0.5
+DamageUp,攻撃力アップ,弾のダメージが１増加する,1
+MoveSpeedUp,移動速度アップ,移動速度が15%上昇する,1.15
+MagnetrangeUp,回収範囲拡大,経験値の獲得範囲が10広がる,10
+HealUp,回復,HPを１０回復する,10
+MeleeRadiusUp,斬撃範囲拡大,近接攻撃のリーチが10広がる,10
+MeleeKnockbackUp,豪腕ストライク,吹き飛ばし威力が25%上昇する,1.25
