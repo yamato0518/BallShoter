@@ -30,7 +30,8 @@ private:
 	Vector3 velocity{ 0.0f, 0.0f, 0.0f }; //速度
 	float mass = 1.0f; //質量
 	float restitution = 0.5f; //反発係数
-	float drag = 0.98f; //空気抵抗係数
+	float drag = 0.98f; //摩擦
+	float airDrag = 0.99f; //空気抵抗
 	float gravity = 980.0f; //重力加速度
 	float gravityScale = 1.0f; //重力のスケール
 	float canReboundVelocityThreshold = 120.0f; //跳ね返る速度の閾値
