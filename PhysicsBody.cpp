@@ -2,7 +2,7 @@
 
 void PhysicsBody::AddImpulse(const Vector3& impulse)
 {
-	velocity = velocity + (impulse / mass);
+	velocity = velocity + impulse / mass;
 	if (velocity.y > 0.0f)
 	{
 		isGrounded = false;
@@ -11,48 +11,40 @@ void PhysicsBody::AddImpulse(const Vector3& impulse)
 
 void PhysicsBody::Update(Vector3& position, float groundY)
 {
-	//重力の適用
-	if (position.y > groundY || velocity.y > 0.0f)
+	if (!isGrounded) //重力の適用
 	{
-		isGrounded = false;
-
-		float apexMultiplier = (abs(velocity.y) < 80.0f) ? 0.5f : 1.0f; //頂点付近では重力を弱める
-		velocity.y -= abs(gravity) * gravityScale * apexMultiplier * FRAME_RATE;
+		velocity.y = velocity.y - abs(gravity) * gravityScale * FRAME_RATE;
 	}
 
-	//水平方向の減衰
-	float currentDrag = isGrounded ? drag : 0.98f; //空中では減衰を弱める
+	//摩擦計算
+	float currentDrag = isGrounded ? drag : airDrag;
 	velocity.x *= currentDrag;
 	velocity.z *= currentDrag;
 
-	//微小な速度を0にする
+	//小さい速度は０にする
 	if (abs(velocity.x) < 1.0f) velocity.x = 0.0f;
 	if (abs(velocity.z) < 1.0f) velocity.z = 0.0f;
 
 	//位置の更新
-	position = position + (velocity * FRAME_RATE);
+	position = position + velocity * FRAME_RATE;
 
-	//地面との衝突判定
 	if (position.y <= groundY)
 	{
+		isGrounded = true;
 		position.y = groundY;
 
-		//一定以上の速度で落下していた場合、反発係数を考慮して跳ね返る
 		if (velocity.y < -canReboundVelocityThreshold)
 		{
 			velocity.y = -velocity.y * restitution;
 			isGrounded = false;
 		}
-		else 
+		else
 		{
 			velocity.y = 0.0f;
 			isGrounded = true;
 		}
 	}
-	else
-	{
-		isGrounded = false;	
-	}
+	else isGrounded = false;
 }
 
 bool PhysicsBody::IsKnockbackState(float threshold) const
