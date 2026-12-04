@@ -83,4 +83,28 @@ namespace Collision
 		}
 		return false;
 	}
+
+	bool SphereVsSphere(const SphereCollider& a, const SphereCollider& b, Contact& contact)
+	{
+		Vector3 diff = b.center - a.center; //ABƒxƒNƒgƒ‹
+		float radiusSum = a.radius + b.radius; //”¼Œa‚Ì˜a
+		if (diff.LengthSq() >= radiusSum * radiusSum)
+		{
+			return false;
+		} 
+		
+		//“–‚½‚Á‚Ä‚¢‚é‚Æ‚«
+		float dist = diff.Length();
+		contact.depth = radiusSum - dist;
+		if (dist > 0.0001f)
+		{
+			contact.normal = diff / dist;
+		}
+		else
+		{
+			contact.normal = { 1,0,0 };
+		}
+		return true;
+
+	}
 }
