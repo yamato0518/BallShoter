@@ -136,11 +136,12 @@ void CollisionManager::ResolveWallCollisions()
 void CollisionManager::CheckEnemyCollisions()
 {
 	if (pPlayer == nullptr || pPlayer->IsDead()||pPlayer->IsInvincible()) return;
+	Collision::Contact contact;
 	for (Enemy* enemy : enemies)
 	{
 		if (enemy == nullptr || enemy->IsDead()) continue;
 
-		if (Collision::CheckSphereToSphere(pPlayer->GetCollider(), enemy->GetCollider()))
+		if (Collision::SphereVsSphere(pPlayer->GetCollider(), enemy->GetCollider(), contact))
 		{
 			pPlayer->TakeDamage(enemy->GetAttackDamage(), true);
 			enemy->TakeDamage(pPlayer->GetBulletDamage(), false);
@@ -156,6 +157,7 @@ void CollisionManager::CheckBulletCollisions()
 	//’eƒŠƒXƒg‚ðŽQÆ
 	const auto& bullets = pPlayer->GetBullets();
 
+	Collision::Contact contact;
 	for (Bullet* bullet : bullets)
 	{
 		if (bullet == nullptr || bullet->IsDead()) continue;
@@ -164,7 +166,7 @@ void CollisionManager::CheckBulletCollisions()
 		{
 			if (enemy == nullptr || enemy->IsDead()) continue;
 			
-			if (Collision::CheckSphereToSphere(bullet->GetCollider(), enemy->GetCollider()))
+			if (Collision::SphereVsSphere(bullet->GetCollider(), enemy->GetCollider(), contact))
 			{
 				bullet->Kill();
 				enemy->TakeDamage(pPlayer->GetBulletDamage(), false, DamageType::Normal);
