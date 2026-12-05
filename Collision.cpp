@@ -3,13 +3,7 @@
 
 namespace Collision
 {
-	bool CheckSphereToSphere(const SphereCollider& a, const SphereCollider& b)
-	{
-		Vector3 diff = a.center - b.center;
-		float dist = diff.Length();
-		float radiusSum = a.radius + b.radius;
-		return dist < radiusSum;
-	}
+	
 
 	Vector3 ClampPointToBox(const Vector3& point, const BoxCollider& box)
 	{
