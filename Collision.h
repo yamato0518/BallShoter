@@ -10,6 +10,7 @@ namespace Collision
 		float depth; //めり込んだ量
 	};
 	
+	
 
 	//点をボックス内にクランプ
 	Vector3 ClampPointToBox(const Vector3& point, const BoxCollider& box);
@@ -24,4 +25,6 @@ namespace Collision
 
 	//球と球の判定、当たっていればtrueを返しcontactに結果を入れる
 	bool SphereVsSphere(const SphereCollider& a, const SphereCollider& b, Contact& contact);
+
+	bool SphereVsBox(const SphereCollider& sphere, const BoxCollider& box, Contact& contact);
 }
