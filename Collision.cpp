@@ -3,7 +3,11 @@
 
 namespace Collision
 {
-	
+	struct Face
+	{
+		float dist; //’†S‚©‚ç–Ê‚Ü‚Å‚Ì‹——£
+		Vector3 pushDir; //‚»‚Ì–Ê‚©‚çŠO‚Ö‰Ÿ‚µo‚·Œü‚«
+	};
 
 	Vector3 ClampPointToBox(const Vector3& point, const BoxCollider& box)
 	{
@@ -100,5 +104,46 @@ namespace Collision
 		}
 		return true;
 
+	}
+
+	bool SphereVsBox(const SphereCollider& sphere, const BoxCollider& box, Contact& contact)
+	{
+		Vector3 closestPoint = ClampPointToBox(sphere.center, box);
+		Vector3 diff = closestPoint - sphere.center;
+		if (diff.LengthSq() >= sphere.radius * sphere.radius)
+		{
+			return false;
+		}
+
+
+		float dist = diff.Length();
+		if (dist > 0.0001f)
+		{
+			contact.depth = sphere.radius - dist;
+			contact.normal = diff / dist;
+		}
+		else
+		{
+			const Face faces[6] =
+			{
+				{sphere.center.x - box.minPos.x, {-1, 0, 0}},
+				{box.maxPos.x - sphere.center.x, { 1, 0, 0}},
+				{sphere.center.y - box.minPos.y, { 0, -1, 0}},
+				{box.maxPos.y - sphere.center.y, { 0,  1, 0}},
+				{sphere.center.z - box.minPos.z, { 0, 0, -1}},
+				{box.maxPos.z - sphere.center.z, { 0, 0, 1}},
+			};
+
+			const Face* best = &faces[0];
+			for (const Face& f : faces)
+			{
+				if (f.dist < best->dist) best = &f;
+			}
+
+			contact.normal = best->pushDir * -1.0f;
+			contact.depth = sphere.radius + best->dist;
+		}
+
+		return true;
 	}
 }
