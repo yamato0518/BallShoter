@@ -25,6 +25,9 @@ private:
 	void CheckBulletCollisions(); //弾丸との衝突判定
 	void CheckMeleeCollisions(); //近接攻撃との衝突判定
 	void ResolveEnemyOverlaps(); //敵同士の重なりを解消
+	void ApplyPositionCorrection(Enemy& a, Enemy& b, const Collision::Contact& c); //衝突後の位置の補正
+	float ResolveVelocity(Enemy& a, Enemy& b, const Collision::Contact& c); //跳ね返りのインパルスを加える
+	void ApplyChainDamage(Enemy& a, Enemy& b, bool knockA, bool knockB, float impactSpeed); //連鎖ダメージを与える(少なくとも一方が吹き飛んでいるときのみ呼ぶ）
 
 private:
 	Player* pPlayer = nullptr;
@@ -34,4 +37,6 @@ private:
 	const float wallRestitution = 0.85f; // 壁との反発係数
 	const float wallDamageSpeedThreshold = 200.0f; // 壁に衝突したときにダメージを与える速度閾値
 	const float wallDamageSpeedUnit = 200.0f; // 壁に衝突したときのダメージ計算のための速度単位
+	const float knockbackSpeedThreshold = 150.0f; // 敵が吹き飛んでいる状態の速度閾値
+	const float chainDamageSpeedUnit = 150.0f; //速さがこの値増えるごとに、基礎ダメージ増加
 };

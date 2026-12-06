@@ -21,6 +21,7 @@ public:
 	float GetRestitution() const { return restitution; }
 	float GetGravity() const { return gravity; }
 	const Vector3& GetVelocity() const { return velocity; }	
+	float GetInverseMass() const { return 1.0f / mass; }
 
 	//ˆê’èˆÈã‚Ì‘¬“x‚Å‚«”ò‚ñ‚Å‚¢‚é‚©
 	bool IsKnockbackState(float threshold = 150.0f) const;
