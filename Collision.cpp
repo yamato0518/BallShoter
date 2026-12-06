@@ -27,12 +27,7 @@ namespace Collision
 		return false;
 	}
 
-	bool CheckSphereObstacleBox(const SphereCollider& sphere, const BoxCollider& box)
-	{
-		Vector3 closestPoint = ClampPointToBox(sphere.center, box);
-		Vector3 diff = sphere.center - closestPoint;
-		return diff.Length() < sphere.radius;
-	}
+	
 
 	bool ResolveSphereBox(SphereCollider& sphere, const BoxCollider& box)
 	{
@@ -60,27 +55,7 @@ namespace Collision
 		return true;
 	}
 
-	bool ResolveSphereObstacleBox(SphereCollider& sphere, const BoxCollider& box)
-	{
-		if (!CheckSphereObstacleBox(sphere, box)) return false;
-
-		Vector3 closestPoint = ClampPointToBox(sphere.center, box);
-		Vector3 diff = sphere.center - closestPoint;
-		float dist = diff.Length();
-		if (dist < sphere.radius)
-		{
-			float penetrationDepth = sphere.radius - dist;
-			Vector3 pushDir = diff.Normalize();
-			sphere.center = sphere.center + pushDir * penetrationDepth;
-			return true;
-		}
-		else
-		{
-			sphere.center.x  += sphere.radius; // ‹…‚ÌˆÊ’u‚ð•ÏX‚µ‚È‚¢
-			return true;
-		}
-		return false;
-	}
+	
 
 	bool SphereVsSphere(const SphereCollider& a, const SphereCollider& b, Contact& contact)
 	{
