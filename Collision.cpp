@@ -29,33 +29,39 @@ namespace Collision
 
 	
 
-	bool ResolveSphereBox(SphereCollider& sphere, const BoxCollider& box)
+	int SphereInsideBox(const SphereCollider& sphere, const BoxCollider& box, Contact out[2])
 	{
-		if (!CheckSphereInsideBox(sphere, box)) return false;
-
-		//xŽ²‚Ì”»’è
+		int count = 0;
+		
+		//XŽ²
 		if (sphere.center.x - sphere.radius < box.minPos.x)
 		{
-			sphere.center.x = box.minPos.x + sphere.radius;
+			out[count].normal = { 1, 0, 0 };
+			out[count].depth = box.minPos.x - (sphere.center.x - sphere.radius);
+			count++;
 		}
 		else if (sphere.center.x + sphere.radius > box.maxPos.x)
 		{
-			sphere.center.x = box.maxPos.x - sphere.radius;
+			out[count].normal = { -1,0,0 };
+			out[count].depth = (sphere.center.x + sphere.radius) - box.maxPos.x;
+			count++;
 		}
 
-		//zŽ²‚Ì”»’è
-		if(sphere.center.z - sphere.radius < box.minPos.z)
+		//ZŽ²
+		if (sphere.center.z - sphere.radius < box.minPos.z)
 		{
-			sphere.center.z = box.minPos.z + sphere.radius;
+			out[count].normal = { 0,0,1 };
+			out[count].depth = box.minPos.z - (sphere.center.z - sphere.radius);
+			count++;
 		}
 		else if (sphere.center.z + sphere.radius > box.maxPos.z)
 		{
-			sphere.center.z = box.maxPos.z - sphere.radius;
+			out[count].normal = { 0,0,-1 };
+			out[count].depth = (sphere.center.z + sphere.radius) - box.maxPos.z;
+			count++;
 		}
-		return true;
+		return count;
 	}
-
-	
 
 	bool SphereVsSphere(const SphereCollider& a, const SphereCollider& b, Contact& contact)
 	{

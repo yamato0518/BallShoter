@@ -67,42 +67,44 @@ void CollisionManager::Update()
 void CollisionManager::ResolveWallCollisions()
 {
 	//プレイヤーと壁の衝突判定
-	Collision::ResolveSphereBox(pPlayer->GetMutableCollider(), stageBounds);
+	SphereCollider& playerCol = pPlayer->GetMutableCollider();
+	Collision::Contact contacts[2];
+	int n = Collision::SphereInsideBox(playerCol, stageBounds, contacts);
+	for (int i = 0; i < n; i++)
+	{
+		playerCol.center = playerCol.center + contacts[i].normal * contacts[i].depth;
+	}
 
 	//敵と壁の衝突判定
 	for (Enemy* enemy : enemies)
 	{
 		if (enemy == nullptr || enemy->IsDead()) continue;
 
-		//押し戻し前の座標を記録
-		Vector3 prevPos = enemy->GetCollider().center;
+		Collision::Contact contacts[2];
+		int n = Collision::SphereInsideBox(enemy->GetCollider(), stageBounds, contacts);
+		if (n == 0) continue;
 
-		//壁の内側へ押し戻す
-		Collision::ResolveSphereBox(enemy->GetMutableCollider(), stageBounds);
-
-		//押し戻し後の座標を取得
-		Vector3 newPos = enemy->GetCollider().center;
-
+		Vector3 pos = enemy->GetCollider().center;
 		PhysicsBody& phys = enemy->GetPhysics();
 		Vector3 velocity = phys.GetVelocity();
 		bool bounced = false;
 		float impactSpeed = 0.0f;
 
-		//X軸方向の衝突判定
-		if (abs(newPos.x - prevPos.x) > 0.001f)
+		for (int i = 0; i < n; i++)
 		{
-			impactSpeed = max(impactSpeed, abs(velocity.x));
-			velocity.x = -velocity.x * wallRestitution;
-			bounced = true;
-		}
+			//位置を押し戻す
+			pos = pos + contacts[i].normal * contacts[i].depth;
 
-		//Z軸方向の衝突判定
-		if(abs(newPos.z - prevPos.z) > 0.001f)
-		{
-			impactSpeed = max(impactSpeed, abs(velocity.z));
-			velocity.z = -velocity.z * wallRestitution;
-			bounced = true;
+			//壁に向かっている時のみ反射する
+			float vn = Vector3::Dot(velocity, contacts[i].normal);
+			if (vn < 0.0f)
+			{
+				impactSpeed = max(impactSpeed, -vn);
+				velocity = velocity - contacts[i].normal * ((1.0f + wallRestitution) * vn);
+				bounced = true;
+			}
 		}
+		enemy->SetPosition(pos);
 
 		//反射時の処理
 		if (bounced)
@@ -257,12 +259,8 @@ void CollisionManager::ResolveEnemyOverlaps()
 			Enemy* b = enemies[j];
 			if (b == nullptr || b->IsDead()) continue;
 
-			Vector3 posA = a->GetCollider().center;
-			Vector3 posB = b->GetCollider().center;
-
 			//敵同士の衝突判定
 			if (!Collision::SphereVsSphere(a->GetCollider(), b->GetCollider(), contact)) continue;
-
 
 			//めり込みの解消
 			ApplyPositionCorrection(*a, *b, contact);
@@ -276,21 +274,8 @@ void CollisionManager::ResolveEnemyOverlaps()
 
 			if (isKnockbackA || isKnockbackB)
 			{
-				Vector3 velA = physA.GetVelocity();
-				Vector3 velB = physB.GetVelocity();
-
-				Vector3 relativeVel = velB - velA;
-
-				float velAlongNormal = relativeVel.x * contact.normal.x + relativeVel.y * contact.normal.y + relativeVel.z * contact.normal.z;
-
-				if (velAlongNormal < 0.0f)
-				{
-					//衝突時の反射
-					ResolveVelocity(*a, *b, contact);
-
-					//連鎖ダメージの適用
-					ApplyChainDamage(*a, *b, isKnockbackA, isKnockbackB, abs(velAlongNormal));
-				}
+				float impactSpeed = ResolveVelocity(*a, *b, contact);
+				if (impactSpeed > 0.0f) ApplyChainDamage(*a, *b, isKnockbackA, isKnockbackB, impactSpeed);
 			}
 		}
 	}
@@ -300,9 +285,6 @@ void CollisionManager::ApplyPositionCorrection(Enemy& a, Enemy& b, const Collisi
 {
 	PhysicsBody& physA = a.GetPhysics();
 	PhysicsBody& physB = b.GetPhysics();
-
-	float massA = physA.GetMass();
-	float massB = physB.GetMass();
 	float invMassA = physA.GetInverseMass();
 	float invMassB = physB.GetInverseMass();
 	float invMassSum = invMassA + invMassB;
