@@ -19,7 +19,7 @@ namespace Collision
 	bool CheckSphereInsideBox(const SphereCollider& sphere, const BoxCollider& box);
 
 	//‹…‚ğ‰Ÿ‚µ–ß‚·
-	bool ResolveSphereBox( SphereCollider& sphere, const BoxCollider& box);
+	int SphereInsideBox(const SphereCollider& sphere, const BoxCollider& box, Contact out[2]);
 
 	//‹…‚Æ‹…‚Ì”»’èA“–‚½‚Á‚Ä‚¢‚ê‚Îtrue‚ğ•Ô‚µcontact‚ÉŒ‹‰Ê‚ğ“ü‚ê‚é
 	bool SphereVsSphere(const SphereCollider& a, const SphereCollider& b, Contact& contact);
