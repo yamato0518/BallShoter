@@ -38,7 +38,8 @@ void Enemy::Update(const Vector3& targetPosition)
 			//³‹K‰»‚µ‚Ä‘¬“x‚ğŒvZ
 			Vector3 direction = toTarget.Normalize();
 			velocity = direction * speed;
-			collider.center = collider.center + velocity;
+			collider.center = collider.center + velocity * DELTA_TIME;
+
 		}
 		else
 		{

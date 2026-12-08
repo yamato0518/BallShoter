@@ -3,7 +3,7 @@
 Player::Player() : Character()
 {
 	collider = { {0.0f, 20.0f, 0.0f }, 20.f}; // 初期位置を原点に設定
-	speed = 1.5f; // 移動速度
+	speed = 100.0f; // 移動速度
 	radius = 20.0f; // プレイヤーの半径
 	maxHp = 100; // プレイヤーの体力
 	hp = maxHp; // 現在の体力を最大体力に設定
@@ -22,7 +22,7 @@ Player::Player() : Character()
 	meleeActiveTimer = 0.0f; // 近接攻撃の有効タイマー
 	meleeRadius = 85.0f; // 近接攻撃の半径
 	meleeForwardOffset = 60.0f; // 近接攻撃の前方向オフセット
-	meleeDamage = 1; // 近接攻撃のダメージ
+	meleeDamage = 0; // 近接攻撃のダメージ
 	meleeKnockbackPower = 650.0f; // 近接攻撃のノックバック力
 	meleeLaunchPower = 320.0f; // 近接攻撃の発射力
 	jumpPower = 360.0f; // ジャンプ力
@@ -57,7 +57,7 @@ void Player::Initialize()
 void Player::Update(const Vector3& camForward, const Vector3& camRight)
 {
 	
-	UpdateInvincible(FRAME_RATE); // 無敵時間の更新（1フレーム分）
+	UpdateInvincible(DELTA_TIME); // 無敵時間の更新（1フレーム分）
 	camDir = camForward; // カメラの方向を更新
 
 	// 無敵状態の点滅処理
@@ -126,7 +126,7 @@ void Player::Move(const Vector3& camForward, const Vector3& camRight)
 	if (moveDir.Length() > 0.0f)
 	{
 		forwardDir = moveDir.Normalize(); // 移動方向に向く
-		collider.center = collider.center + forwardDir * speed; // 位置を更新
+		collider.center = collider.center + forwardDir * speed * DELTA_TIME; // 位置を更新
 	}
 }
 
@@ -208,7 +208,7 @@ void Player::UpdateBullets()
 {
 	for (Bullet* bullet : bullets)
 	{
-		bullet->Update(FRAME_RATE); // 弾丸の更新
+		bullet->Update(DELTA_TIME); // 弾丸の更新
 	}
 	bullets.erase(
 		remove_if(bullets.begin(), bullets.end(),
@@ -244,7 +244,7 @@ void Player::UpdateFire(const Vector3& camForward)
 {
 	if (shootCooldown > 0.0f)
 	{
-		shootCooldown -= FRAME_RATE; // クールダウンタイマーを減少
+		shootCooldown -= DELTA_TIME; // クールダウンタイマーを減少
 	}
 
 	if ((GetMouseInput() & MOUSE_INPUT_LEFT) && shootCooldown <= 0.0f)
@@ -259,11 +259,11 @@ void Player::UpdateMelee()
 	// 近接攻撃のクールダウンタイマーを更新
 	if (meleeCooldownTimer > 0.0f)
 	{
-		meleeCooldownTimer -= FRAME_RATE;
+		meleeCooldownTimer -= DELTA_TIME;
 	}
 	if(meleeActiveTimer > 0.0f)
 	{
-		meleeActiveTimer -= FRAME_RATE;
+		meleeActiveTimer -= DELTA_TIME;
 	}
 
 	// 近接攻撃の入力判定

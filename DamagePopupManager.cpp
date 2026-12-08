@@ -33,11 +33,11 @@ void DamagePopupManager::Update()
 {
 	for (auto& p : popups)
 	{
-		p.timer -= FRAME_RATE;
+		p.timer -= DELTA_TIME;
 
 		float lifeRatio = (p.maxDuration > 0.0f) ? (p.timer / p.maxDuration) : 0.0f;
-		p.worldPosition.y += p.floatSpeed * lifeRatio * FRAME_RATE;
-		p.worldPosition.x += p.horizontalDrift * lifeRatio * FRAME_RATE;
+		p.worldPosition.y += p.floatSpeed * lifeRatio * DELTA_TIME;
+		p.worldPosition.x += p.horizontalDrift * lifeRatio * DELTA_TIME;
 	}
 
 	popups.erase(

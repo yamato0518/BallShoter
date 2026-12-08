@@ -180,7 +180,7 @@ void EnemyManager::SpawnEnemy(const EnemyData& data, const Vector3& spawnPositio
 void EnemyManager::Update(const Vector3& targetPosition)
 {
 	// スポーンタイマーの更新
-	elapsedTime += FRAME_RATE;
+	elapsedTime += DELTA_TIME;
 	
 	//スケジュールイベントの進行チェック
 	for (auto& event : spawnSchedule)
@@ -199,7 +199,7 @@ void EnemyManager::Update(const Vector3& targetPosition)
 		}
 		else
 		{
-			event.internalTimer += FRAME_RATE;
+			event.internalTimer += DELTA_TIME;
 			if (event.internalTimer >= event.reperatInterval)
 			{
 				ExecuteSpawnEvent(event, targetPosition);

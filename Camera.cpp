@@ -115,7 +115,7 @@ void Camera::UpdateShake()
 		return;
 	}
 
-	shakeTimer -= FRAME_RATE;
+	shakeTimer -= DELTA_TIME;
 	if (shakeTimer < 0.0f) shakeTimer = 0.0f;
 
 	float progress = (shakeDuration > 0.0f) ? (shakeTimer / shakeDuration) : 0.0f;
