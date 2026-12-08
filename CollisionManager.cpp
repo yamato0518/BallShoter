@@ -183,9 +183,11 @@ void CollisionManager::CheckMeleeCollisions()
 	if (pPlayer == nullptr || pPlayer->IsDead() || !pPlayer->IsMeleeActive()) return;
 
 	const Vector3 playerPos = pPlayer->GetCollider().center;
-	const Vector3 forward = pPlayer->GetCamDir();
+	Vector3 forward = pPlayer->GetCamDir();
+	forward.y = 0.0f;
+	forward = forward.Normalize();
 	const float maxReach = pPlayer->GetMeleeOuterRadius();
-	const float casHalfAngle = cos(pPlayer->GetMeleeHalfAngleRad());
+	const float cosHalfAngle = cos(pPlayer->GetMeleeHalfAngleRad());
 
 	const int damage = pPlayer->GetMeleeDamage();
 	const int knockbackPower = pPlayer->GetMeleeKnockbackPower();
@@ -198,47 +200,17 @@ void CollisionManager::CheckMeleeCollisions()
 		// 近接攻撃で既にヒット済みの敵はスキップ
 		if (pPlayer->HasHitEnemyInCurrentSwing(enemy)) continue;
 
-		//プレイヤーから敵への水平ベクトル
-		Vector3 toEnemy = enemy->GetCollider().center - playerPos;
-		toEnemy.y = 0.0f; // y軸方向の影響を無視
-
-		float distance = toEnemy.Length();
-		float enemyRadius = enemy->GetCollider().radius;
-
-		//扇のリーチ以内か判定
-		if (distance > maxReach + enemyRadius) continue;
-
-		//扇の角度内か判定
-		bool isHit = false;
-		Vector3 blowDir = forward;
-
-		if (distance <= 0.001f)
-		{
-			isHit = true;
-		}
-		else
-		{
-			Vector3 dirToEnemy = toEnemy.Normalize();
-			float dot = forward.x * dirToEnemy.x +  forward.z * dirToEnemy.z;
-
-			if(dot >= casHalfAngle)
-			{
-				isHit = true;
-				blowDir = dirToEnemy;
-			}
-		}
+		Vector3 blowDir;
+		if (!SphereInFan(playerPos, forward, maxReach, cosHalfAngle, enemy->GetCollider(), blowDir)) continue;
 
 		//ヒット時の処理
-		if (isHit)
-		{
-			pPlayer->RegisterHitEnemy(enemy);
-			SoundManager::Instance().PlaySEMeleeHit();
-			enemy->SetChainCount(1);
-			enemy->TakeDamage(damage, false, DamageType::Melee);
-			Vector3 impulse = (blowDir * knockbackPower) + Vector3(0.0f, lauchPowr, 0.0f);
-			impulse.y = 0.0f; // y方向の吹き飛ばしは無効化
-			enemy->GetPhysics().AddImpulse(impulse);
-		}
+		pPlayer->RegisterHitEnemy(enemy);
+		SoundManager::Instance().PlaySEMeleeHit();
+		enemy->SetChainCount(1);
+		enemy->TakeDamage(damage, false, DamageType::Melee);
+		Vector3 impulse = (blowDir * knockbackPower) + Vector3(0.0f, lauchPowr, 0.0f);
+		impulse.y = 0.0f; // y方向の吹き飛ばしは無効化
+		enemy->GetPhysics().AddImpulse(impulse);
 	}
 }
 
@@ -359,4 +331,30 @@ void CollisionManager::ApplyChainDamage(Enemy& a, Enemy& b, bool knockA, bool kn
 		int bonusDamage = static_cast<int>(chainDamage * b.GetPhysics().GetMass() * nextChain);
 		a.TakeDamage(max(1, bonusDamage), false, DamageType::Chain);
 	}
+}
+
+bool CollisionManager::SphereInFan(const Vector3& origin, const Vector3& forward, float reach, float cosHalfAngle, const SphereCollider& target, Vector3& outDir)
+{
+	//目標へのベクトル
+	Vector3 toTarget = target.center - origin;
+	toTarget.y = 0.0f;
+
+	float distSq = toTarget.LengthSq();
+	float targetRadius = target.radius;
+
+	if (distSq > (reach + targetRadius) * (reach + targetRadius)) return false;
+
+	if (distSq < 0.0001f) 
+	{
+		outDir = forward;
+		return true;
+	}
+	Vector3 dirToTarget = toTarget.Normalize();
+	float dot = Vector3::Dot(forward, dirToTarget);
+	if (dot >= cosHalfAngle)
+	{
+		outDir = dirToTarget;
+		return true;
+	}
+	return false;
 }

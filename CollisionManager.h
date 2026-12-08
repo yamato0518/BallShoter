@@ -28,6 +28,7 @@ private:
 	void ApplyPositionCorrection(Enemy& a, Enemy& b, const Collision::Contact& c); //衝突後の位置の補正
 	float ResolveVelocity(Enemy& a, Enemy& b, const Collision::Contact& c); //跳ね返りのインパルスを加える
 	void ApplyChainDamage(Enemy& a, Enemy& b, bool knockA, bool knockB, float impactSpeed); //連鎖ダメージを与える(少なくとも一方が吹き飛んでいるときのみ呼ぶ）
+	bool SphereInFan(const Vector3& origin, const Vector3& forward, float reach, float cosHalfAngle, const SphereCollider& target, Vector3& outDir); //敵が近接攻撃の扇の範囲にいるか
 
 private:
 	Player* pPlayer = nullptr;

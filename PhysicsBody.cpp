@@ -13,7 +13,7 @@ void PhysicsBody::Update(Vector3& position, float groundY)
 {
 	if (!isGrounded) //重力の適用
 	{
-		velocity.y = velocity.y - abs(gravity) * gravityScale * FRAME_RATE;
+		velocity.y = velocity.y - abs(gravity) * gravityScale * DELTA_TIME;
 	}
 
 	//摩擦計算
@@ -26,7 +26,7 @@ void PhysicsBody::Update(Vector3& position, float groundY)
 	if (abs(velocity.z) < 1.0f) velocity.z = 0.0f;
 
 	//位置の更新
-	position = position + velocity * FRAME_RATE;
+	position = position + velocity * DELTA_TIME;
 
 	if (position.y <= groundY)
 	{
