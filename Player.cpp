@@ -3,7 +3,7 @@
 Player::Player() : Character()
 {
 	collider = { {0.0f, 20.0f, 0.0f }, 20.f}; // 初期位置を原点に設定
-	speed = 100.0f; // 移動速度
+	speed = 300.0f; // 移動速度
 	radius = 20.0f; // プレイヤーの半径
 	maxHp = 100; // プレイヤーの体力
 	hp = maxHp; // 現在の体力を最大体力に設定
@@ -18,7 +18,7 @@ Player::Player() : Character()
 	//近接攻撃のパラメータを初期化
 	meleeCooldown = 0.5f; // 近接攻撃のクールダウン時間
 	meleeCooldownTimer = 0.0f; // 近接攻撃のクールダウンタイマー
-	meleeActiveDuration = 0.25f; // 近接攻撃の有効時間
+	meleeActiveDuration = 0.1f; // 近接攻撃の有効時間
 	meleeActiveTimer = 0.0f; // 近接攻撃の有効タイマー
 	meleeRadius = 85.0f; // 近接攻撃の半径
 	meleeForwardOffset = 60.0f; // 近接攻撃の前方向オフセット
@@ -72,10 +72,10 @@ void Player::Update(const Vector3& camForward, const Vector3& camRight)
 
 	Move(camForward, camRight); // プレイヤーの移動処理
 
-	UpdateFire(camDir); // 弾丸の発射状態を更新
+	//UpdateFire(camDir); // 弾丸の発射状態を更新
 	UpdateMelee();
 
-	UpdateBullets(); // 弾丸の更新
+	//UpdateBullets(); // 弾丸の更新
 
 	physics.Update(collider.center, collider.radius); // 物理演算の更新
 	
@@ -263,7 +263,7 @@ void Player::UpdateMelee()
 	}
 	if(meleeActiveTimer > 0.0f)
 	{
-		meleeActiveTimer -= DELTA_TIME;
+		meleeActiveTimer -=DELTA_TIME;
 	}
 
 	// 近接攻撃の入力判定
