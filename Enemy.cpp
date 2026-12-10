@@ -13,6 +13,7 @@ Enemy::Enemy(const EnemyData& data, float hpMultiplier, float speedMultiplier)
 	hp = maxHp;
 
 	speed = data.baseSpeed * speedMultiplier;
+    physics.SetMass(data.mass);
 
 	bodyColor = GetColor(data.colorR, data.colorG, data.colorB);
 

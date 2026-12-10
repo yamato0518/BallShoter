@@ -20,4 +20,6 @@ private:
 	//吸い寄せ演出用変数
 	bool isMagnetized = false; // プレイヤーに吸い寄せられているか
 	float currentSpeed = 0.0f; // 現在の移動速度（徐々に加速）
+	float initialSpeed = 10.0f; // 初速
+	float acceleration = 2.0f; //加速度
 };

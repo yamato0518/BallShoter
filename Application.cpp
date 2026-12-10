@@ -30,13 +30,29 @@ void Application::Initialize()
 
 void Application::Loop()
 {
+	const LONGLONG frameTime = 1000000 / 60;
+	LONGLONG nextTime = GetNowHiPerformanceCount();
+
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
+		nextTime += frameTime;
+		LONGLONG now = GetNowHiPerformanceCount();
+
+		if (now < nextTime)
+		{
+			while (GetNowHiPerformanceCount() < nextTime) {}
+		}
+		else
+		{
+			nextTime = now; 
+		}
+
 		bool ret = gameLoop();
 		if(ret == false)
 		{
 			break;
 		}
+
 	}
 }
 
@@ -127,6 +143,8 @@ void Application::UpdatePlaying()
 	enemyManager.Update(player.GetCollider().center);
 	damagePopupManager.Update();
 
+	DrawFormatString(1000, 10, GetColor(255, 255, 255), "FPS: %.1f", GetFPS());
+
 	//経験値アイテムの更新
 	if (enemyManager.UpdateExpGems(player))
 	{
@@ -152,12 +170,12 @@ void Application::UpdatePlaying()
 		prevActionInput = true;
 		gameState = GameState::Result;
 	}
-	else if (enemyManager.GetElapsedTime() >= clearTime)
+	/*else if (enemyManager.GetElapsedTime() >= clearTime)
 	{
 		isGameClear = true;
 		prevActionInput = true;
 		gameState = GameState::Result;
-	}
+	}*/
 }
 
 void Application::UpdateLevelUp()
