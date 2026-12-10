@@ -40,4 +40,6 @@ private:
 	const float wallDamageSpeedUnit = 200.0f; // 壁に衝突したときのダメージ計算のための速度単位
 	const float knockbackSpeedThreshold = 150.0f; // 敵が吹き飛んでいる状態の速度閾値
 	const float chainDamageSpeedUnit = 150.0f; //速さがこの値増えるごとに、基礎ダメージ増加
+	const float minLaunchSpeed = 300.0f; //吹き飛ぶ速さの最低値
+	const float massResistance = 0.3f; //吹き飛びやすさ
 };

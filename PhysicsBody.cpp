@@ -55,10 +55,8 @@ bool PhysicsBody::IsKnockbackState(float threshold) const
 
 void PhysicsBody::SetMass(float m)
 {
-	if (m > 0.0f)
-	{
-		mass = m;
-	}
+	mass = (m > 0.01f) ? m : 0.01f;
+	invMass = 1.0f / mass;
 }
 
 void PhysicsBody::SetRestitution(float r)

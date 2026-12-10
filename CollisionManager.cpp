@@ -208,7 +208,13 @@ void CollisionManager::CheckMeleeCollisions()
 		SoundManager::Instance().PlaySEMeleeHit();
 		enemy->SetChainCount(1);
 		enemy->TakeDamage(damage, false, DamageType::Melee);
-		Vector3 impulse = (blowDir * knockbackPower) + Vector3(0.0f, lauchPowr, 0.0f);
+		PhysicsBody& phys = enemy->GetPhysics();
+		float mass = phys.GetMass();
+
+		float launchSpeed = knockbackPower / (1.0f + massResistance * (mass - 1.0f));
+		launchSpeed = max(launchSpeed, minLaunchSpeed);
+
+		Vector3 impulse = blowDir * (launchSpeed * mass);
 		impulse.y = 0.0f; // y•ûŒü‚Ì‚«”ò‚Î‚µ‚Í–³Œø‰»
 		enemy->GetPhysics().AddImpulse(impulse);
 	}
@@ -322,13 +328,13 @@ void CollisionManager::ApplyChainDamage(Enemy& a, Enemy& b, bool knockA, bool kn
 
 	if (knockA)
 	{
-		int bonusDamage = static_cast<int>(chainDamage * a.GetPhysics().GetMass() * nextChain);
+		int bonusDamage = static_cast<int>((chainDamage + a.GetPhysics().GetMass()) * nextChain);
 		b.TakeDamage(max(1,bonusDamage), false, DamageType::Chain);
 	}
 
 	if (knockB)
 	{
-		int bonusDamage = static_cast<int>(chainDamage * b.GetPhysics().GetMass() * nextChain);
+		int bonusDamage = static_cast<int>((chainDamage + b.GetPhysics().GetMass()) * nextChain);
 		a.TakeDamage(max(1, bonusDamage), false, DamageType::Chain);
 	}
 }

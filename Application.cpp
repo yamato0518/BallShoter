@@ -152,12 +152,12 @@ void Application::UpdatePlaying()
 		prevActionInput = true;
 		gameState = GameState::Result;
 	}
-	else if (enemyManager.GetElapsedTime() >= clearTime)
+	/*else if (enemyManager.GetElapsedTime() >= clearTime)
 	{
 		isGameClear = true;
 		prevActionInput = true;
 		gameState = GameState::Result;
-	}
+	}*/
 }
 
 void Application::UpdateLevelUp()

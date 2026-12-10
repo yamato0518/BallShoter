@@ -21,7 +21,7 @@ public:
 	float GetRestitution() const { return restitution; }
 	float GetGravity() const { return gravity; }
 	const Vector3& GetVelocity() const { return velocity; }	
-	float GetInverseMass() const { return 1.0f / mass; }
+	float GetInverseMass() const { return invMass; }
 
 	//一定以上の速度で吹き飛んでいるか
 	bool IsKnockbackState(float threshold = 150.0f) const;
@@ -36,5 +36,6 @@ private:
 	float gravity = 980.0f; //重力加速度
 	float gravityScale = 1.0f; //重力のスケール
 	float canReboundVelocityThreshold = 120.0f; //跳ね返る速度の閾値
+	float invMass = 0.0f;
 	bool isGrounded = true; //地面に接地しているかどうか
 };

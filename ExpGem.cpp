@@ -26,15 +26,16 @@ void ExpGem::Update(const Vector3& playerPosition, float magnetRange, float pick
 	if (!isMagnetized && dist <= magnetRange)
 	{
 		isMagnetized = true;
-		currentSpeed = 4.0f; //初速
+		currentSpeed = initialSpeed; //初速
 	}
 
 	//吸い寄せ中の処理
-	if (isMagnetized && dist < 0.1f)
+	if (isMagnetized)
 	{
-		currentSpeed += 0.45f; //徐々に加速
+		currentSpeed += acceleration * DELTA_TIME; //徐々に加速
+		float step = min(currentSpeed * DELTA_TIME, dist);
 		Vector3 dir = toPlayer.Normalize();
-		position = position + dir * currentSpeed * 0.016f; //フレーム時間を考慮
+		position = position + dir * step; //フレーム時間を考慮
 	}
 }
 
