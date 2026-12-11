@@ -85,25 +85,21 @@ void Player::Draw()
 {
 	if (isDead) return;
 
-	if (IsInvincible())
-	{
-		if ((blinkTimer / 4) % 2 != 0)
-		{
-			return; // 無敵状態で点滅中は描画しない
-		}
-	}
-
 	VECTOR drawPos = VGet(collider.center.x, collider.center.y, collider.center.z);
+	bool hideBody = IsInvincible() && ((blinkTimer / 4) % 2 != 0);
 
-	DrawSphere3D(drawPos, radius, 16, color, GetColor(255, 255, 255), TRUE); // プレイヤーを球体で描画
+	if (!hideBody)
+	{
+		DrawSphere3D(drawPos, radius, 16, color, GetColor(255, 255, 255), TRUE); // プレイヤーを球体で描画
+	}
 
 	for(Bullet* bullet : bullets)
 	{
 		bullet->Draw(); // 弾丸を描画
 	}
+	DrawGroundShadow(collider.center, radius); // プレイヤーの影を描画
 
 	DrawMeleeEffect(); // 近接攻撃のエフェクトを描画
-	DrawGroundShadow(collider.center, radius); // プレイヤーの影を描画
 }
 
 void Player::Move(const Vector3& camForward, const Vector3& camRight)
@@ -352,12 +348,12 @@ void Player::DrawMeleeEffect()
 	}
 
 	SetUseLighting(FALSE);
-	SetUseBackCulling(FALSE);
+	SetWriteZBuffer3D(FALSE);
 	SetDrawBlendMode(DX_BLENDMODE_ADD, alpha);
 
 	DrawPolygon3D(vertices.data(), segments * 2, DX_NONE_GRAPH, TRUE);
 
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-	SetUseBackCulling(TRUE);
+	SetWriteZBuffer3D(TRUE);
 	SetUseLighting(TRUE);
 }

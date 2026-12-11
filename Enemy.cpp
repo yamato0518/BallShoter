@@ -142,7 +142,7 @@ void Enemy::DrawTrail() const
             side = { 1.0f, 0.0f, 0.0f };
         }
 
-        float halfWidth = (radius * 1.0f) * ratio;
+        float halfWidth = collider.radius * ratio;
 
         Vector3 leftPos = trailPositions[i] - side * halfWidth;
         Vector3 rightPos = trailPositions[i] + side * halfWidth;

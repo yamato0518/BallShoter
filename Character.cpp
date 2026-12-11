@@ -67,7 +67,7 @@ void Character::DrawGroundShadow(const Vector3& position, float radius) const
 	float height = position.y - radius;
 	if (height < 0.0f) height = 0.0f;
 
-	float scale = 1.0f - (1.0f + height * 0.005f);
+	float scale = 1.0f / (1.0f + height * 0.005f);
 	float shadowRadius = radius * scale;
 	int alpha = static_cast<int>(120 * scale);
 
