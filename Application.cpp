@@ -129,6 +129,7 @@ void Application::UpdateTitle()
 	if (input && !prevActionInput)
 	{
 		ResetGame();
+		SetMousePoint(WINDOW_W / 2, WINDOW_H / 2);
 		gameState = GameState::Playing;
 	}
 	prevActionInput = input;
@@ -168,6 +169,7 @@ void Application::UpdatePlaying()
 	{
 		isGameClear = false;
 		prevActionInput = true;
+		SetMousePoint(WINDOW_W / 2, WINDOW_H / 2);
 		gameState = GameState::Result;
 	}
 	/*else if (enemyManager.GetElapsedTime() >= clearTime)
@@ -186,6 +188,7 @@ void Application::UpdateLevelUp()
 	if (levelUpUI.Update(selectedSkill))
 	{
 		player.ApplySkill(selectedSkill);
+		SetMousePoint(WINDOW_W / 2, WINDOW_H / 2);
 		gameState = GameState::Playing;
 	}
 }
@@ -199,6 +202,7 @@ void Application::UpdateResult()
 	{
 		ResetGame();
 		camera.Update(player.GetCollider().center);
+		SetMousePoint(WINDOW_W / 2, WINDOW_H / 2);
 		gameState = GameState::Title;
 	}
 	prevActionInput = input;

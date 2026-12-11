@@ -16,7 +16,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 	applicaion->Initialize();
 	applicaion->Loop();
 
-    DxLib_End();
 	SoundManager::Instance().Finalize();
+    DxLib_End();
     return 0;
 }
