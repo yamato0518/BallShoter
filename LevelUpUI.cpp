@@ -11,7 +11,7 @@ LevelUpUI::~LevelUpUI()
 	ReleseUIImages();
 }
 
-void LevelUpUI::Initialize()
+bool LevelUpUI::Initialize()
 {
 	allSkills.clear();
 
@@ -20,7 +20,9 @@ void LevelUpUI::Initialize()
 	{
 		// スキルデータの読み込みに失敗した場合の処理
 		MessageBox(nullptr, "スキルデータの読み込みに失敗しました。", "エラー", MB_OK | MB_ICONERROR);
+		return false;
 	}
+	return true;
 }
 
 bool LevelUpUI::LoadSkills(const string& filename)

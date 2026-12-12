@@ -10,7 +10,7 @@ public:
 	~LevelUpUI();
 
 	//初期化
-	void Initialize();
+	bool Initialize();
 
 	bool LoadSkills(const string& filename); //スキルデータをファイルから読み込む関数
 

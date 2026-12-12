@@ -1,6 +1,6 @@
 #include "Application.h"
 
-void Application::Initialize()
+bool Application::Initialize()
 {
 	SetLightDirection(VGet(0.4f, -0.8f, 0.5f));
 
@@ -16,7 +16,7 @@ void Application::Initialize()
 	collisionManager.RegisterPlayer(&player);
 	collisionManager.SetStageBounds(bounds);
 
-	enemyManager.Initialize(&collisionManager, bounds);
+	if(!enemyManager.Initialize(&collisionManager, bounds)) return false;
 
 	levelUpUI.Initialize();
 	SoundManager::Instance().Initialize();
@@ -25,6 +25,8 @@ void Application::Initialize()
 
 	camera.Update(player.GetCollider().center);
 	gameState = GameState::Title;
+
+	return true;
 }
 
 

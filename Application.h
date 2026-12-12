@@ -20,7 +20,7 @@ enum class GameState
 class Application
 {
 public:
-	void Initialize();
+	bool Initialize();
 	void Loop();
 	
 private:

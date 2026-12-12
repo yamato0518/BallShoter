@@ -39,7 +39,7 @@ EnemyManager::~EnemyManager()
 	ClearAll();
 }
 
-void EnemyManager::Initialize(CollisionManager* collisionManager, const BoxCollider& bounds)
+bool EnemyManager::Initialize(CollisionManager* collisionManager, const BoxCollider& bounds)
 {
 	pCollisionManager = collisionManager;
 	stageBounds = bounds;
@@ -50,32 +50,15 @@ void EnemyManager::Initialize(CollisionManager* collisionManager, const BoxColli
 
 	if(!loadedMaster || !loadedSchedule)
 	{
-		cerr << "Failed to load enemy data. Using default test data." << endl;
-		SetupDefaultData();
+		MessageBoxA(nullptr,
+			"Data フォルダーのCSVが読み込めません。\nexeと同じ場所にDataフォルダーがあるか確認してください。",
+			"Error", MB_OK | MB_ICONERROR);
+		return false;
 	}
+	return true;
 }
 
-//デフォルトデータの登録
-void EnemyManager::SetupDefaultData()
-{
-	enemyMasterTable.clear();
-	spawnSchedule.clear();
 
-	//仮の敵データ登録
-	enemyMasterTable[0] = { 0, "ZAKO", 1, 1.0f, 20.0f, 1, 10, 255, 0, 0 };
-	enemyMasterTable[1] = { 1, "Swarm", 2, 1.0f, 15.0f, 1,5, 0, 255, 0 };
-	enemyMasterTable[2] = { 2, "Boss", 10, 0.5f, 30.0f, 10,100, 170, 40, 230 };
-
-	//仮のスポーンスケジュール登録
-	//1.5秒ごとにZAKOを1体出現させるイベント
-	spawnSchedule.push_back({ 0.0f, -1.0f, 10.0f, 0, SpawnPattern::FourSidesRandom, 2 });
-
-	//開始15秒で12秒ごとに特殊敵が塊で出現
-	spawnSchedule.push_back({ 15.0f, -1.0f, 20.0f, 1, SpawnPattern::HordeGroup, 2 });
-
-	//開始30秒でボスが単体で出現
-	spawnSchedule.push_back({ 60.0f, -1.0f, 0.0f, 2, SpawnPattern::BossSingle, 1 });
-}
 
 //敵マスターデータの読み込み
 bool EnemyManager::LoadEnemyMasterData(const string& filePath)
@@ -91,32 +74,39 @@ bool EnemyManager::LoadEnemyMasterData(const string& filePath)
 	string line;
 	bool isHeader = true;
 
-	while (getline(file, line))
+	try
 	{
-		if (isHeader)
+		while (getline(file, line))
 		{
-			isHeader = false; // ヘッダー行をスキップ
-			continue;
+			if (isHeader)
+			{
+				isHeader = false; // ヘッダー行をスキップ
+				continue;
+			}
+			if (line.empty() || line == "\r") continue; // 空行をスキップ
+
+			vector<string>cols = SplitCSVLine(line);
+			if (cols.size() < 11) continue; //列数が足りない場合はスキップ
+
+			EnemyData data;
+			data.id            = stoi(cols[0]);
+			data.name          = cols[1];
+			data.baseHp        = stoi(cols[2]);
+			data.baseSpeed     = stof(cols[3]);
+			data.radius        = stof(cols[4]);
+			data.attackDamage  = stoi(cols[5]);
+			data.expValue      = stoi(cols[6]);
+			data.mass          = stoi(cols[7]);
+			data.colorR        = stoi(cols[8]);
+			data.colorG        = stoi(cols[9]);
+			data.colorB        = stoi(cols[10]);
+
+			enemyMasterTable[data.id] = data;
 		}
-		if (line.empty() || line == "\r") continue; // 空行をスキップ
-
-		vector<string>cols = SplitCSVLine(line);
-		if (cols.size() < 11) continue; //列数が足りない場合はスキップ
-
-		EnemyData data;
-		data.id            = stoi(cols[0]);
-		data.name          = cols[1];
-		data.baseHp        = stoi(cols[2]);
-		data.baseSpeed     = stof(cols[3]);
-		data.radius        = stof(cols[4]);
-		data.attackDamage  = stoi(cols[5]);
-		data.expValue      = stoi(cols[6]);
-		data.mass          = stoi(cols[7]);
-		data.colorR        = stoi(cols[8]);
-		data.colorG        = stoi(cols[9]);
-		data.colorB        = stoi(cols[10]);
-
-		enemyMasterTable[data.id] = data;
+	}
+	catch (const exception&)
+	{
+		return false;
 	}
 	return true;
 }
