@@ -170,17 +170,9 @@ void Player::ApplySkill(const SkillData& skill)
 {
 	switch (skill.type)
 	{
-	case SkillType::FireRateUp:
-		shootCooldown *= skill.value; // 攻撃速度アップ
-		if (shootCooldown < 0.05f) shootCooldown = 0.05f; // 最小値を設定
-		break;
-		
-	case SkillType::DamageUp:
-		bulletDamage += static_cast<int>(skill.value); // ダメージアップ
-		break;
 
 	case SkillType::MoveSpeedUp:
-		speed += skill.value; // 移動速度アップ
+		speed *= skill.value; // 移動速度アップ
 		break;
 
 	case SkillType::MagnetRangeUp:
@@ -195,7 +187,14 @@ void Player::ApplySkill(const SkillData& skill)
 		meleeRadius += skill.value; // 近接攻撃範囲アップ
 		break;
 	case SkillType::MeleeKnockbackUp:
-		meleeKnockbackPower += skill.value; // 近接攻撃ノックバックアップ
+		meleeKnockbackPower *= skill.value; // 近接攻撃ノックバックアップ
+		break;
+	case SkillType::MeleeCooldownDown:
+		meleeCooldown *= skill.value;
+		if (meleeCooldown < 0.15f) meleeCooldown = 0.15f;
+		break;
+	case SkillType::MeleeDamageUp:
+		meleeDamage += static_cast<int>(skill.value);
 		break;
 	}
 }
