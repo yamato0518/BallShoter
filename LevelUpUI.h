@@ -10,7 +10,7 @@ public:
 	~LevelUpUI();
 
 	//初期化
-	void Initialize();
+	bool Initialize();
 
 	bool LoadSkills(const string& filename); //スキルデータをファイルから読み込む関数
 
@@ -26,6 +26,7 @@ private:
 	void LoadUIImages(); //UI画像の読み込み
 	void ReleseUIImages(); //UI画像の解放
 	void GetCardRect(int index, int& outX, int& outY, int& outW, int& outH) const; //カードの矩形座標を取得する関数
+	static void DrawWrappedString(int x, int y, int maxWidth, int lineHeight, unsigned int color, const string& text);
 
 	SkillType ParseSkillType(const string& typeStr) const; //文字列からSkillTypeを取得する関数
 	string Trim(const string& str) const; //文字列の前後の空白を削除する関数

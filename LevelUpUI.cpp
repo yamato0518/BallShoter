@@ -11,7 +11,7 @@ LevelUpUI::~LevelUpUI()
 	ReleseUIImages();
 }
 
-void LevelUpUI::Initialize()
+bool LevelUpUI::Initialize()
 {
 	allSkills.clear();
 
@@ -20,7 +20,9 @@ void LevelUpUI::Initialize()
 	{
 		// スキルデータの読み込みに失敗した場合の処理
 		MessageBox(nullptr, "スキルデータの読み込みに失敗しました。", "エラー", MB_OK | MB_ICONERROR);
+		return false;
 	}
+	return true;
 }
 
 bool LevelUpUI::LoadSkills(const string& filename)
@@ -109,15 +111,16 @@ void LevelUpUI::ReleseUIImages()
 
 SkillType LevelUpUI::ParseSkillType(const string& typeStr) const
 {
-	if (typeStr == "FireRateUp") return SkillType::FireRateUp;
-	if (typeStr == "DamageUp") return SkillType::DamageUp;
+	
 	if (typeStr == "MoveSpeedUp") return SkillType::MoveSpeedUp;
 	if (typeStr == "MagnetRangeUp") return SkillType::MagnetRangeUp;
 	if (typeStr == "HealHp") return SkillType::HealHp;
 	if (typeStr == "MeleeRadiusUp") return SkillType::MeleeRadiusUp;
 	if (typeStr == "MeleeKnockbackUp") return SkillType::MeleeKnockbackUp;
+	if (typeStr == "MeleeCooldownDown") return SkillType::MeleeCooldownDown;
+	if (typeStr == "MeleeDamageUp") return SkillType::MeleeDamageUp;
 
-	return SkillType::HealHp; // デフォルト値
+	return SkillType::None; // デフォルト値
 }
 
 string LevelUpUI::Trim(const string& str) const
@@ -254,25 +257,25 @@ void LevelUpUI::Draw() const
 		// カード背景の描画
 		if(cardBgHandle != -1)
 		{
-			DrawExtendGraph(x, y, x + cardWidth, y + cardHeight, cardBgHandle, TRUE);
+			DrawExtendGraph(x, y, x + w, y + h, cardBgHandle, TRUE);
 		}
 		else
 		{
-			DrawBox(x, y, x + cardWidth, y + cardHeight, GetColor(50, 50, 50), TRUE);
+			DrawBox(x, y, x + w, y + h, GetColor(50, 50, 50), TRUE);
 		}
 
 		// 選択中ハイライト枠
 		if (isSelected && cardFrameSelectedHandle != -1)
 		{
-			DrawExtendGraph(x - 6, y - 6, x + cardWidth, y + cardHeight + 6, cardFrameSelectedHandle, TRUE);
+			DrawExtendGraph(x - 6, y - 6, x +w, y + h + 6, cardFrameSelectedHandle, TRUE);
 		}
 		else
 		{
 			unsigned int borderColor = isSelected ? GetColor(255, 220, 50) : GetColor(120, 130, 150);
-			DrawBox(x, y, x + cardWidth, y + cardHeight, borderColor, FALSE);
+			DrawBox(x, y, x + w, y + h, borderColor, FALSE);
 			if (isSelected)
 			{
-				DrawBox(x - 1, y - 1, x + cardWidth + 1, y + cardHeight + 1, borderColor, FALSE);
+				DrawBox(x - 1, y - 1, x + w + 1, y + h + 1, borderColor, FALSE);
 
 			}
 		}
@@ -296,14 +299,44 @@ void LevelUpUI::Draw() const
 
 		//テキスト情報
 		SetFontSize(20);
-		DrawString(x + 20, y + 10, skill.title.c_str(), GetColor(255, 255, 255));
+		DrawWrappedString(x + 20, y + 10, w - 40, 22, GetColor(255, 255, 255), skill.title.c_str());
 
 		SetFontSize(15);
-		DrawString(x + 20, y + 100, skill.description.c_str(), GetColor(200, 200, 200));
+		DrawWrappedString(x + 20, y + 100, w-40, 22, GetColor(200, 200, 200), skill.description);
 	
-		SetFontSize(14);
-		DrawFormatString(x + 20, y + cardHeight - 35, GetColor(160, 180, 200), "[%d] キーで決定", static_cast<int>(i + 1));
+		
 	}
 
 	SetFontSize(16);
+}
+
+void LevelUpUI::DrawWrappedString(int x, int y, int maxWidth, int lineHeight, unsigned int color, const string& text)
+{
+	string line;
+	int curY = y;
+	size_t i = 0;
+
+	while (i < text.size())
+	{
+		int bytes = GetCharBytes(DX_CHARCODEFORMAT_SHIFTJIS, text.c_str() + i);
+		string ch = text.substr(i, bytes);
+		string test = line + ch;
+
+		if (!line.empty() && GetDrawStringWidth(test.c_str(), static_cast<int>(test.size())) > maxWidth)
+		{
+			DrawString(x, curY, line.c_str(), color);
+			curY += lineHeight;
+			line = ch;
+		}
+		else
+		{
+			line = test;
+		}
+		i += bytes;
+	}
+
+	if (!line.empty())
+	{
+		DrawString(x, curY, line.c_str(), color);
+	}
 }

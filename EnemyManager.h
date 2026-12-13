@@ -15,10 +15,7 @@ public:
 	~EnemyManager();
 
 	// 初期化
-	void Initialize(CollisionManager* collisionManamger, const BoxCollider& bounds);
-
-	//デフォルトデータの登録(CSVファイルが読み込めなかった場合のテスト用)
-	void SetupDefaultData();
+	bool Initialize(CollisionManager* collisionManamger, const BoxCollider& bounds);
 
 	//データの読み込み
 	bool LoadEnemyMasterData(const string& filePath);

@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 #include <deque>
+#include <memory>
 #include "DxLib.h"
 
 using namespace std;
